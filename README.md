@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#first-launch">First launch</a> ·
-  <a href="#using-pimbar">Using pimbar</a> · <a href="#privacy">Privacy</a>
+  <a href="#install">Install</a> · <a href="#using-pimbar">Using pimbar</a> ·
+  <a href="#privacy">Privacy</a>
 </p>
 
 ## Features
@@ -42,23 +42,7 @@ resources. Entra ID roles and PIM for Groups aren't supported yet.
 
 ## Install
 
-> [!IMPORTANT]
-> **pimbar isn't signed by Apple yet**, so macOS blocks it the first time you
-> open it. That's expected: **don't click Move to Bin**. Follow
-> [First launch](#first-launch) below; it takes a minute.
-
-**You need**
-
-- a Mac with Apple silicon, on macOS 13 or later;
-- the [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli-macos),
-  signed in:
-
-  ```sh
-  brew install --cask azure-cli
-  az login
-  ```
-
-**Install with [Homebrew](https://brew.sh)**
+With [Homebrew](https://brew.sh):
 
 ```sh
 brew tap blturan/pimbar https://github.com/blturan/pimbar
@@ -69,32 +53,25 @@ brew install --cask pimbar
 Homebrew only loads casks from taps outside its own once you trust them, which
 is what `brew trust` does.
 
-**Or by hand:** download the `.dmg` from
-[Releases](https://github.com/blturan/pimbar/releases), open it and drag pimbar
-to Applications.
+Or by hand:
+[download pimbar](https://github.com/blturan/pimbar/releases/latest/download/pimbar.dmg),
+open the `.dmg` and drag pimbar to Applications.
 
-### First launch
+pimbar is signed with an Apple Developer ID and notarized by Apple, so it opens
+like any other app you download: macOS asks once whether you want to open it.
+It needs a Mac with Apple silicon, on macOS 13 or later.
 
-pimbar is free and open source, but not signed by Apple, which needs a paid
-Apple developer account. So the first time you open it, macOS says *“Apple
-could not verify ‘pimbar’ is free of malware…”*. To open it anyway:
+### Signing in
 
-1. Click **Done**, not **Move to Bin**.
-2. Open **System Settings → Privacy & Security** and scroll down to
-   **Security**.
-3. Next to *“‘pimbar’ was blocked to protect your Mac”*, click
-   **Open Anyway**. Click **Open Anyway** again and confirm with your password
-   or Touch ID.
-
-pimbar starts and shows a lock in the menu bar. If you installed the `.dmg`,
-updates from pimbar's Settings don't ask again; with Homebrew, macOS may ask
-again after an update.
-
-Prefer Terminal? This does the same in one step:
+pimbar has no sign-in of its own: it uses the Azure CLI's, which Homebrew
+installs along with pimbar. Sign in once:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/pimbar.app
+az login
 ```
+
+If you installed pimbar by hand, you need the
+[Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli-macos) too.
 
 ## Using pimbar
 
