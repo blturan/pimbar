@@ -6,8 +6,8 @@
 # version and sha256 are kept current by the release workflow, when a release
 # is published (.github/workflows/release.yml).
 cask "pimbar" do
-  version "0.6.0"
-  sha256 "a63a88f74fa7fedd6a22cb85bcd675d33e1a58d4e3e451d7963a0388499a004d"
+  version "0.6.1"
+  sha256 "d3b6ffa15471ced0754ddd9ba41e5bb808c69c48f282d9cc9583088b2604e722"
 
   url "https://github.com/blturan/pimbar/releases/download/v#{version}/pimbar_#{version}_aarch64.dmg"
   name "pimbar"
