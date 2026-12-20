@@ -1,6 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "bundle": {
-    "createUpdaterArtifacts": true
+    "macOS": {
+      "signingIdentity": "Developer ID Application: Berke Turan (547TPC5U56)"
+    }
   }
 }

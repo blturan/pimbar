@@ -88,10 +88,17 @@ It bumps `version` in `Cargo.toml` and `Cargo.lock`, commits
 tag are signed: the release workflow only runs for a tag signed with a key in
 `.github/allowed_signers`.
 
-`.github/workflows/release.yml` checks the version, builds the .dmg, publishes
-the release and points the Homebrew cask at it. The workflow pushes that cask
-change to the default branch, so if that branch is protected, let GitHub
-Actions push to it.
+`.github/workflows/release.yml` checks the pushed tag: signed, matching
+`Cargo.toml`, newer than the last one.
+
+The maintainer then builds that tag on a Mac, signs it with the Developer ID
+certificate, has Apple notarize it, signs the update with the updater key (the
+private half of the `pubkey` in `tauri.conf.json`), and uploads it all to a
+draft release. No signing key is kept on GitHub.
+
+Publishing the release runs the workflow again, which points the Homebrew cask
+at the new .dmg and pushes that to the default branch, so if that branch is
+protected, let GitHub Actions push to it.
 
 ### Downloads
 

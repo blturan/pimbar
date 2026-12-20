@@ -1,18 +1,24 @@
 name: release
 
+# Releases are built, signed and notarized on the maintainer's Mac, not here.
+# This checks the tag when it's pushed, and points the Homebrew cask at a
+# release once it's published.
 on:
   push:
     tags:
       - "v*"
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
-run-name: Releasing pimbar ${{ github.ref_name }} by @${{ github.actor }}
+run-name: ${{ github.event_name == 'release' && 'Homebrew cask for' || 'Checking' }} pimbar ${{ github.ref_name }}
 
 jobs:
   validate:
     name: Validate version
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,47 +55,25 @@ jobs:
             exit 1
           fi
 
-  release:
-    name: Build and publish
-    needs: validate
-    runs-on: macos-latest
-    environment: release
+  cask:
+    name: Point the Homebrew cask at it
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-
-      # bundle_dmg lays out the installer window (background, icon places)
-      # through Finder, which it skips when CI is set.
-      - name: Build the .dmg
-        uses: tauri-apps/tauri-action@v1
-        env:
-          CI: "false"
-          GITHUB_TOKEN: ${{ github.token }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tauriScript: npx --yes @tauri-apps/cli@2.12.4
-          args: --bundles app,dmg --config tauri.release.conf.json
-          tagName: ${{ github.ref_name }}
-          releaseName: pimbar __VERSION__
-          generateReleaseNotes: true
-          # Releases are immutable once published, so upload to a draft first.
-          releaseDraft: true
+          ref: ${{ github.event.repository.default_branch }}
 
-      - name: Publish the release
+      - name: Update Casks/pimbar.rb
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$GITHUB_REF_NAME" --draft=false
-
-      - name: Point the Homebrew cask at it
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          git fetch origin "${{ github.event.repository.default_branch }}"
-          git checkout "${{ github.event.repository.default_branch }}"
-          VERSION="${GITHUB_REF_NAME#v}"
-          SHA=$(shasum -a 256 "target.noindex/release/bundle/dmg/pimbar_${VERSION}_aarch64.dmg" | cut -d ' ' -f 1)
+          VERSION="${TAG#v}"
+          gh release download "$TAG" --pattern "pimbar_${VERSION}_aarch64.dmg" --dir /tmp/release
+          SHA=$(sha256sum "/tmp/release/pimbar_${VERSION}_aarch64.dmg" | cut -d ' ' -f 1)
           OWNER="${{ github.repository_owner }}"
-          sed -i '' \
+          sed -i \
             -e "s/^  version \".*\"/  version \"$VERSION\"/" \
             -e "s/^  sha256 \".*\"/  sha256 \"$SHA\"/" \
             -e "s#github\.com/[^/\"]*/pimbar#github.com/$OWNER/pimbar#g" \
@@ -98,5 +82,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Casks/pimbar.rb
-          git commit -m "chore: update Homebrew cask to pimbar ${GITHUB_REF_NAME#v}" || exit 0
+          git commit -m "chore: update Homebrew cask to pimbar $VERSION" || exit 0
           git push origin HEAD

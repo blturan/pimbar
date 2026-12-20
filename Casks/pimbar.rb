@@ -3,8 +3,8 @@
 #   brew tap blturan/pimbar https://github.com/blturan/pimbar
 #   brew install --cask pimbar
 #
-# version and sha256 are kept current by the release workflow
-# (.github/workflows/release.yml).
+# version and sha256 are kept current by the release workflow, when a release
+# is published (.github/workflows/release.yml).
 cask "pimbar" do
   version "0.6.0"
   sha256 "a63a88f74fa7fedd6a22cb85bcd675d33e1a58d4e3e451d7963a0388499a004d"
