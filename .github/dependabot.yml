@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    # Leave a release alone for its first week, in case it gets yanked.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+    groups:
+      tauri:
+        patterns: ["tauri", "tauri-*"]
+      objc2:
+        patterns: ["objc2", "objc2-*"]
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
